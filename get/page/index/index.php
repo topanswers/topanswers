@@ -50,7 +50,7 @@ $codidact = json_decode(file_get_contents('https://codidact.com/communities.json
       <?if($auth){?>
         <a class="frame" href="/profile?community=meta"><img data-test="userIcon" class="icon" src="<?=$account_image_url?>"></a>
       <?}else{?>
-        <span class="element"><input id="link" data-test="loginBtn" type="button" value="log in"><input id="join" type="button" value="join (sets cookie)"></span>
+        <span class="element"><input id="link" data-test="loginBtn" type="button" value="log in"><input id="join" type="button" value="join (sets cookie)" disabled></span>
       <?}?>
     </div>
   </header>

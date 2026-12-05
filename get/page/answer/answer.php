@@ -24,6 +24,7 @@ extract(cdb("select account_id,account_license_id,account_codelicense_id,account
                    ,(select jsonb_agg(z) from (select codelicense_id,codelicense_name,codelicense_is_versioned from codelicense order by codelicense_id=1 desc, codelicense_name) z) codelicenses
                    ,(select jsonb_agg(z) from (select label_id,label_name,label_code_language,label_tio_language from label order by label_name) z) labels
              from one"));
+if(!ccdb("select api.is_writable()")) { header('Location: /'.$community_name.'?q='.$question_id.($answer_id?'#a'.$answer_id:'')); exit; }
 $communicant_keyboard = htmlspecialchars_decode($communicant_keyboard);
 $cookies = isset($_COOKIE['uuid'])?'Cookie: uuid='.$_COOKIE['uuid'].'; '.(isset($_COOKIE['environment'])?'environment='.$_COOKIE['environment'].'; ':''):'';
 ?>

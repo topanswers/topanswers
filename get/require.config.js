@@ -139,12 +139,12 @@ var require = {
     'starrr':'starrr.a95baf4870cd4d81',
     'vex':'vex.ce8070c89395b6ea',
     'error':'../error.60aa3b21598409da',
-    'markdown':'../markdown.a648db7d820f06f6',
+    'markdown':'../markdown.81b3fd441fa48fe7',
     'md':'../md.ef46db3751d8e999',
     'md-oneline':'../md-oneline.30cbe39e44603c66',
     'md-shortlinks':'../md-shortlinks.089468c314bf7e1c',
     'navigation':'../navigation.d0d12edff60010b2',
-    'require.config':'../require.config.0086167179c4d1e5',
+    'require.config':'../require.config.3a338216eabf28e3',
     'tio':'../tio.84a530d72166be1e',
 
     }

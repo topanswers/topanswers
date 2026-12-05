@@ -78,6 +78,7 @@ end$$;
 --
 --
 create function new(luuid uuid) returns uuid language sql security definer set search_path=db,api,pg_temp as $$
+  select raise_error('closed');
   select raise_error(429,'rate limit') where (select count(*) from account where account_create_at>current_timestamp-'5m'::interval and account_is_imported=false)>5;
   --
   with a as (insert into account default values returning account_id,account_uuid)

@@ -62,6 +62,7 @@ end$$;
 --
 --
 create function vote(votes integer) returns integer language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid answer') where get_answer_id() is null;
   select raise_error('invalid number of votes cast') from answer.one where votes<0 or votes>(case when kind_allows_answer_multivotes then community_my_power else 1 end);
@@ -93,6 +94,7 @@ create function vote(votes integer) returns integer language sql security define
 $$;
 --
 create function flag(direction integer) returns void language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid answer') where get_answer_id() is null;
   select raise_error('invalid flag direction') where direction not in(-1,0,1);
@@ -131,6 +133,7 @@ create function flag(direction integer) returns void language sql security defin
 $$;
 --
 create function change(markdown text) returns void language sql security definer set search_path=db,api,answer,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid answer') where get_answer_id() is null;
   select raise_error(429,'rate limit') where (select count(*)
@@ -152,6 +155,7 @@ $$;
 --
 create function new(markdown text, lic integer, lic_orlater boolean, codelic integer, codelic_orlater boolean, label integer) returns integer language sql security definer
                 set search_path=db,api,answer,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid question') where get_question_id() is null;
   select raise_error('question needs more votes before answers are permitted') from question natural join kind where question_id=get_question_id() and question_votes<kind_minimum_votes_to_answer;

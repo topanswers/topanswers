@@ -44,6 +44,7 @@ end;
 $$;
 --
 create function _new_question(aid integer, title text, markdown text, tags text, sesid integer, seqid integer, seat timestamptz) returns integer language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error(400,'already imported') where exists (select 1 from question where community_id=get_community_id() and question_se_question_id=seqid);
   select _ensure_communicant(aid,get_community_id());
@@ -76,6 +77,7 @@ create function new_questionanon(title text, markdown text, tags text, sesid int
 $$;
 --
 create function _new_answer(aid integer, markdown text, seaid integer, seat timestamptz) returns integer language sql security definer set search_path=db,api,import,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error(400,'already imported') where exists (select 1 from answer where question_id=get_question_id() and answer_se_answer_id=seaid);
   select _ensure_communicant(aid,get_community_id());
@@ -97,6 +99,7 @@ create function new_answeranon(markdown text, sesid integer, seaid integer, seat
 $$;
 --
 create function new_import(sid integer, qid text) returns void language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   insert into import(account_id,community_id,sesite_id,import_qid) values(get_account_id(),get_community_id(),sid,coalesce(qid,''));
 $$;
 --

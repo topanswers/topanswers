@@ -14,6 +14,10 @@ define(['error','markdown','tio','moment','js.cookie','sparkmd5','domReady!']
       , L_PEOPLE = document.documentElement.dataset.lPeople
       , L_DISMISSING = document.documentElement.dataset.lDismissing;
 
+  document.addEventListener('click',event=>{
+    if(getComputedStyle(event.target).getPropertyValue('--readonly')){ event.preventDefault(); event.stopImmediatePropagation(); }
+  },true);
+
 
   try{ // chat
 

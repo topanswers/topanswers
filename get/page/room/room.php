@@ -11,6 +11,7 @@ extract(cdb("select account_id,account_image_url,room_id,room_name,room_has_imag
                    ,community_rgb_dark,community_rgb_mid,community_rgb_light,community_rgb_highlight,community_rgb_warning,community_rgb_black,community_rgb_white
                    ,community_image_url
              from one"));
+if(!ccdb("select api.is_writable()")) { header('Location: /'.$community_name.'?room='.$room_id); exit; }
 $cookies = isset($_COOKIE['uuid'])?'Cookie: uuid='.$_COOKIE['uuid'].'; '.(isset($_COOKIE['environment'])?'environment='.$_COOKIE['environment'].'; ':''):'';
 ?>
 <!doctype html>

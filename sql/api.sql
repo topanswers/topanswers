@@ -266,6 +266,14 @@ begin
   return cid;
 end$$;
 --
+create function is_writable() returns boolean stable language sql security definer set search_path=db,api,pg_temp as $$
+  select exists (select 1 from community where community_id=get_community_id() and community_name='tex');
+$$;
+--
+create function _ensure_writable() returns void language sql security definer set search_path=db,api,pg_temp as $$
+  select raise_error('read only') where not is_writable();
+$$;
+--
 create function _ensure_communicant(aid integer, cid integer) returns void language sql security definer set search_path=db,api,pg_temp as $$
   with i as (insert into communicant(account_id,community_id,communicant_regular_font_id,communicant_monospace_font_id,communicant_keyboard)
              select aid,cid,community_regular_font_id,community_monospace_font_id,community_keyboard from community where community_id=cid

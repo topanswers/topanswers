@@ -184,3 +184,5 @@ a[data-lightbox] img { cursor: zoom-in; }
   [data-rz-handle] { display: none; }
   #search { flex: 0 1 570px; }
 }
+
+html[data-readonly] :is(a.button[href^="/question?community="], #import, a.button[href^="/answer?question="], a[href^="/question?id="], a[href^="/answer?id="], a.comment, .starrr, .newtag, .post .fa-flag, .post .fa-flag-o, .post .fa-flag-checkered, #canchat-wrapper, .message .fa-reply, .message .fa-edit, .message .fa-star, .message .fa-star-o, .message .fa-flag, .message .fa-flag-o) { opacity: 0.3; pointer-events: none; --readonly: 1; }

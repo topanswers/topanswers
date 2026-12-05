@@ -98,12 +98,14 @@ create function _new_tag(qid integer, tid integer) returns void language sql sec
 $$;
 --
 create function new_tag(id integer) returns void language sql security definer set search_path=db,api,question,pg_temp as $$
+  select _ensure_writable();
   select raise_error(429,'rate limit') where (select count(1) from mark_history where account_id=get_account_id() and mark_history_at>current_timestamp-'1m'::interval)>9;
   select _ensure_communicant(get_account_id(),community_id) from question where question_id=get_question_id();
   select _new_tag(get_question_id(),id);
 $$;
 --
 create function remove_tag(tid integer) returns void language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid question') where get_question_id() is null;
   select raise_error('invalid tag') where not exists (select 1 from tag where tag_id=tid and community_id=get_community_id());
@@ -122,6 +124,7 @@ $$;
 --
 create function new(sid integer, title text, markdown text, lic integer, lic_orlater boolean, codelic integer, codelic_orlater boolean, tag_ids integer[], is_draft boolean)
                 returns integer language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid community') where not exists (select 1 from community where community_id=get_community_id());
   select raise_error('"or later" not allowed for '||license_name) from license where license_id=lic and lic_orlater and not license_is_versioned;
@@ -149,6 +152,7 @@ create function new(sid integer, title text, markdown text, lic integer, lic_orl
 $$;
 --
 create function change(title text, markdown text, tag_ids integer[], publish boolean) returns void language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('only author can edit this post kind') where exists (select 1 from question natural join kind where question_id=get_question_id() and not kind_can_all_edit and account_id<>get_account_id());
   select raise_error(429,'rate limit') where (select count(*)
@@ -178,6 +182,7 @@ create function change(title text, markdown text, tag_ids integer[], publish boo
 $$;
 --
 create function vote(votes integer) returns integer language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid question') where get_question_id() is null;
   select raise_error('invalid number of votes cast') from question.one where votes<0 or votes>(case when kind_allows_question_multivotes then community_my_power else 1 end);
@@ -229,6 +234,7 @@ create function unsubscribe() returns void language sql security definer set sea
 $$;
 --
 create function flag(direction integer) returns void language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid question') where get_question_id() is null;
   select raise_error('invalid flag direction') where direction not in(-1,0,1);

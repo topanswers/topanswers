@@ -180,6 +180,7 @@ end$$;
 --
 --
 create function new(msg text, replyid integer, pingids integer[], hashes bytea[], markdown text[]) returns bigint language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where not exists(select 1 from api._room where room_id=get_room_id() and room_can_chat);
   select raise_error(413,'message too long') where length(msg)>5000;
   select _ensure_communicant(get_account_id(),community_id) from room where room_id=get_room_id();
@@ -227,6 +228,7 @@ create function new(msg text, replyid integer, pingids integer[], hashes bytea[]
 $$;
 --
 create function change(id integer, msg text, replyid integer, pingids integer[], hashes bytea[], markdown text[]) returns void language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('chat does not exist') where not exists(select 1 from chat where chat_id=id);
   select raise_error('message not mine') from chat where chat_id=id and account_id<>get_account_id();
   select raise_error('you cannot edit a message that is already a reply to be be no longer a reply') from chat where chat_id=id and chat_reply_id is not null and replyid is null;
@@ -270,6 +272,7 @@ create function change(id integer, msg text, replyid integer, pingids integer[],
 $$;
 --
 create function flag(id bigint, direction integer) returns bigint language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('access denied') where get_account_id() is null;
   select raise_error('invalid chat') where not exists (select 1 from _chat where chat_id=id);
   select raise_error('invalid flag direction') where direction not in(-1,0,1);
@@ -341,6 +344,7 @@ create function flag(id bigint, direction integer) returns bigint language sql s
 $$;
 --
 create function set_star(cid bigint) returns bigint language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('cant star own message') where exists(select 1 from chat where chat_id=cid and account_id=get_account_id());
   select raise_error('already starred') where exists(select 1 from chat_star where chat_id=cid and account_id=get_account_id());
   select raise_error('access denied') where not exists(select 1 from api._room where room_id=get_room_id() and room_can_chat);
@@ -349,6 +353,7 @@ create function set_star(cid bigint) returns bigint language sql security define
 $$;
 --
 create function remove_star(cid bigint) returns bigint language sql security definer set search_path=db,api,pg_temp as $$
+  select _ensure_writable();
   select raise_error('not already starred') where not exists(select 1 from chat_star where chat_id=cid and account_id=get_account_id());
   select raise_error('access denied') where not exists(select 1 from api._room where room_id=get_room_id() and room_can_chat);
   delete from chat_star where chat_id=cid and account_id=get_account_id();

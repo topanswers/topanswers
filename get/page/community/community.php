@@ -23,6 +23,7 @@ if(!isset($_GET['room'])&&!isset($_GET['q'])){
 }else{
   fail(400,"exactly one of 'q' or 'room' must be set");
 }
+$writable = ccdb("select api.is_writable()");
 if($auth) setcookie("uuid",$_COOKIE['uuid'],['expires'=>2147483647,'path'=>'/','domain'=>'.'.config("SITE_DOMAIN"),'secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
 extract(cdb("select login_resizer_percent,login_chat_resizer_percent
                    ,account_id,account_is_dev,account_notification_id,account_image_url
@@ -87,6 +88,7 @@ $cookies = 'Cookie: '.(isset($_COOKIE['uuid'])?'uuid='.$_COOKIE['uuid'].'; ':'')
       <?="data-room-chat-count='$room_chat_count'"?>
       <?="data-room-chat-age='$room_chat_age'"?>
       <?=$auth?'data-auth':''?>
+      <?=$writable?'':'data-readonly'?>
       <?=$dev?'data-dev':''?>
       <?=$room_show_minimap?'data-minimap':''?>
       <?=$communicant_is_post_flag_crew?'data-crew':''?>
@@ -143,7 +145,7 @@ $cookies = 'Cookie: '.(isset($_COOKIE['uuid'])?'uuid='.$_COOKIE['uuid'].'; ':'')
         <?}?>
       </div>
       <div>
-        <?if(!$auth){?><span class="element"><input id="link" type="button" value="log in"><input id="join" type="button" value="join (sets cookie)"></span><?}?>
+        <?if(!$auth){?><span class="element"><input id="link" type="button" value="log in"><input id="join" type="button" value="join (sets cookie)" disabled></span><?}?>
         <?if($auth){?>
           <?if($auth&&$communicant_can_import){?>
             <form method="post" action="//post.topanswers.xyz/import">
@@ -502,7 +504,7 @@ $cookies = 'Cookie: '.(isset($_COOKIE['uuid'])?'uuid='.$_COOKIE['uuid'].'; ':'')
             <div id="preview" class="message processed"><div class="markdown" data-markdown="">&nbsp;</div></div>
             <form action="/upload" method="post" enctype="multipart/form-data"><input id="chatuploadfile" name="image" type="file" accept="image/*"></form>
             <div id="chattext-wrapper">
-              <textarea id="chattext" rows="1" placeholder="<?=$l_chattext_placeholder?>" maxlength="5000"></textarea>
+              <textarea id="chattext" rows="1" placeholder="<?=$l_chattext_placeholder?>" maxlength="5000"<?=$writable?'':' disabled'?>></textarea>
               <div id="chatbuttons">
                 <i id="chatshowpreview" class="fa fa-fw fa-eye" title="<?=$l_show_preview?>"></i>
                 <i id="chathidepreview" class="fa fa-fw fa-eye-slash" title="<?=$l_hide_preview?>"></i>

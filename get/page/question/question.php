@@ -28,6 +28,7 @@ extract(cdb("select account_id,account_is_dev,account_license_id,account_codelic
                    ,question_license_name,question_license_href,question_has_codelicense,question_codelicense_name,question_license_description,question_codelicense_description
                    ,tag_code_language
              from one"));
+if(!ccdb("select api.is_writable()")) { header('Location: /'.$community_name.($question_id?'?q='.$question_id:'')); exit; }
 $communicant_keyboard = htmlspecialchars_decode($communicant_keyboard);
 include '../../../lang/question.'.$community_language.'.php';
 $cookies = isset($_COOKIE['uuid'])?'Cookie: uuid='.$_COOKIE['uuid'].'; '.(isset($_COOKIE['environment'])?'environment='.$_COOKIE['environment'].'; ':''):'';
@@ -114,7 +115,7 @@ $cookies = isset($_COOKIE['uuid'])?'Cookie: uuid='.$_COOKIE['uuid'].'; '.(isset(
         <?}?>
         <a class="frame" href="/profile?community=<?=$community_name?>" title="profile"><img class="icon" src="<?=$account_image_url?>"></a>
       <?}else{?>
-        <input class="element" id="join" type="button" value="join">
+        <input class="element" id="join" type="button" value="join" disabled>
       <?}?>
     </div>
   </header>
